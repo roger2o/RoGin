@@ -49,3 +49,9 @@ next-env.d.ts
 
 # Local Netlify folder
 .netlify
+
+# root-level dev database
+/dev.db
+
+# Windows download metadata
+*:Zone.Identifier

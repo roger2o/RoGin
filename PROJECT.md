@@ -123,6 +123,7 @@ RoGin replaces a manually maintained spreadsheet that has been used to track hom
 - **Single hosting provider.** The app is deployed on Netlify with a Turso database. An outage at either provider would take the app offline.
 - **No automated testing.** The project description includes a detailed test plan, but no automated test suite has been implemented yet. Testing is currently manual.
 - **Single-user assumption.** If the app is shared with others before authentication is added, all users would read and write the same data.
+- **Known dependency vulnerabilities, re-measured 2026-10-27.** 15 in total (1 critical, 9 high, 3 moderate, 2 low). **9 reach the live app, including the critical one, in `next`.** 11 have a non-breaking fix; the rest, including `next`, need a major-version upgrade, which should be tested before deploy. Measured with `npm audit` right after a fresh install on the new laptop; the live-app figure is `npm audit --omit=dev`, which counts only what ships to users.
 
 ---
 

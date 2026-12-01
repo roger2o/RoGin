@@ -1,0 +1,15 @@
+<!--
+  RoGin app icon, the single source for every home-screen PNG.
+  The burgundy gin glass from src/app/icon.svg (the browser-tab icon), centred
+  on the cream page colour. 512 units square; the glass sits well inside the
+  central 80% safe zone, so a phone's round or squircle mask never clips it.
+  Change the art here, then run: npm run icons
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#EFE6D8"/>
+  <g transform="translate(256 262) scale(16) translate(-12 -10.5)"
+     fill="none" stroke="#8C1D2C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 3h14l-2 15H7L5 3z"/>
+    <path d="M7 7h10"/>
+  </g>
+</svg>

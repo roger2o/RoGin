@@ -154,6 +154,15 @@ Immediately after, the Recipe Builder's old "How much Juniper?" entry screen was
 - **Lint config cleaned.** ESLint was scanning the generated `.netlify/` deploy-output tree (thousands of minified build artifacts), producing ~192 spurious errors that buried real warnings. Added `.netlify/**` to the `globalIgnores` list in `eslint.config.mjs`; `npm run lint` is now clean.
 - **Sibling project note.** TDAI — RoGin's sibling Next.js app that shares the Turso database — was checked for the same model-retirement risk and is **not affected**: it uses OpenAI (`gpt-4o-mini`), not Claude. Claude model-retirement sweeps only need to touch RoGin.
 
+### December 2026 — Installs as a full-screen phone app
+
+- **Why.** Added to an Android home screen, RoGin opened inside a browser frame (name and address bar on top), because it had no web app manifest, so Android treated it as a bookmark. Whist and Yaniv already open full screen.
+- **What changed.** A web app manifest (`src/app/manifest.ts`, served by Next.js at `/manifest.webmanifest` and linked from every page automatically) with `display: 'standalone'`, name "RoGin", and the page colour `#EFE6D8` for the splash screen and status bar. New home-screen icons (192, 512, a 512 maskable with the glass inside the safe zone, and a 180 iPhone icon), drawn from the existing burgundy glass on cream. The icon source is `public/app-icon.svg`; `npm run icons` regenerates the PNGs. The manifest asks for nothing beyond being installed: no permissions, share targets or handlers. Screen rotation is not locked.
+- **No service worker, on purpose.** Current Chrome on Android installs a web app as full screen without one. Offline support remains an open question (see below) and is not added.
+- **Reviews.** Holmes (code) and Twiggy (UX) passed it; their fixes are in. Twiggy suggested a gin cue on the icon (juniper sprig or lemon twist), left for Roger to decide.
+- **After deploying, the old home-screen icon must be removed and RoGin added again.** An existing shortcut does not change by itself.
+- **Reusable pattern for TDAI (same stack).** Copy `src/app/manifest.ts`, `src/lib/theme.ts` (the one shared colour, kept in step with `--bg-primary` in `globals.css`), `scripts/generate-icons.mjs` and `public/app-icon.svg`; add the `icons` script and `sharp` as a pinned dev dependency (Next already installs it); in the root layout add `icons: { apple: '/apple-touch-icon.png' }`, `appleWebApp`, and `themeColor` in `viewport`. Swap the icon art and colour.
+
 ---
 
 ## Open Questions
@@ -168,3 +177,4 @@ Immediately after, the Recipe Builder's old "How much Juniper?" entry screen was
     - **Pros:** "Add to Home Screen" gives app-like fullscreen launch (more screen real-estate for ingredient amounts); service worker can cache the batch log and beginner guide so they remain readable offline; app-shell caching makes reopen feel instant instead of waiting on Turso; small visual upgrade (custom splash, theme colour, status-bar tint).
     - **Cons:** modest engineering lift (manifest, icon set in multiple sizes, plugin choice between `next-pwa` and `serwist`, hooks for service-worker lifecycle); cache invalidation discipline needed on every deploy (stale clients seeing old code is a real footgun); iOS PWA has known quirks (no background sync, limited storage, splash-screen image set must be exhaustive); the AI Distiller wizard depends on Claude API so it cannot work offline regardless; same for any save-to-Turso action — so the offline benefit is limited to *viewing* the batch log and beginner guide, not creating or saving anything.
     - **Net read:** real UX upgrade for daily-use mode (home-screen launch, fullscreen, faster reopen). Offline value is genuine but narrow. Decision deferred — discuss before committing.
+    - **Update, December 2026:** home-screen install and full-screen launch are now done, without a service worker. What remains open is only offline viewing and faster reopen, which would need one.

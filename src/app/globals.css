@@ -3,7 +3,7 @@
 :root {
   /* Surfaces — all neutrals are tinted toward the burgundy hue.
      No #FFF, no #000. */
-  --bg-primary: #EFE6D8;      /* warm beige, page bg */
+  --bg-primary: #EFE6D8;      /* warm beige, page bg; also APP_BACKGROUND in src/lib/theme.ts */
   --bg-secondary: #FBF7F1;    /* cream, panels */
   --accent: #8C1D2C;          /* deep burgundy */
   --accent-muted: #A94450;

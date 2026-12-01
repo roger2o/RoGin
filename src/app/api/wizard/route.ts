@@ -172,9 +172,14 @@ export async function POST(request: NextRequest) {
 
     const client = new Anthropic();
 
+    // Claude Sonnet 5.5 thinks before answering by default. The wizard is a
+    // chat, so effort is set to 'low' to keep replies quick and cheap; raise
+    // it only if suggestions get noticeably worse. max_tokens covers the
+    // thinking plus the reply, so it is set well above the reply length.
     const response = await client.messages.create({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 1024,
+      model: 'claude-sonnet-5-5',
+      max_tokens: 16000,
+      output_config: { effort: 'low' },
       system: systemPrompt,
       messages: claudeMessages,
     });
@@ -182,7 +187,16 @@ export async function POST(request: NextRequest) {
     // Log token usage so cache hits are observable in server logs.
     // Look for `cache_read_input_tokens > 0` on repeat calls to confirm
     // the static prefix is being served from cache.
-    console.log('[wizard] usage:', response.usage);
+    console.log('[wizard] usage:', response.usage, 'stop:', response.stop_reason);
+
+    // The model's safety checks can decline a request. Say so plainly
+    // rather than returning an empty reply.
+    if (response.stop_reason === 'refusal') {
+      return NextResponse.json(
+        { error: 'The AI Distiller could not answer that one. Try rephrasing your request.' },
+        { status: 422 }
+      );
+    }
 
     // Extract text content from the response
     const assistantMessage = response.content
@@ -192,6 +206,15 @@ export async function POST(request: NextRequest) {
         return '';
       })
       .join('');
+
+    // A reply cut off at the length limit, or one with no text, would fail
+    // quietly later (a half recipe will not load into the builder).
+    if (response.stop_reason === 'max_tokens' || !assistantMessage.trim()) {
+      return NextResponse.json(
+        { error: 'The AI Distiller reply came back incomplete. Please try again.' },
+        { status: 502 }
+      );
+    }
 
     return NextResponse.json({ message: assistantMessage });
   } catch (error) {
